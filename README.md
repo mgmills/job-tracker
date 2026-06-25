@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# job-tracker
+
+A **local-first job-search command center**. Track every application through its pipeline, keep your profile/experience/contacts in one place, and lean on AI to parse job posts, score your fit, and draft the tedious writing — cover letters, answers, thank-you notes. Your data lives in a local SQLite database on your own machine, and the AI runs against your own Anthropic API key.
+
+> Built to run my own job search end-to-end — and as a full-stack demonstration of Next.js, Prisma, and practical LLM integration.
+
+---
+
+## Features
+
+**Pipeline & tracking**
+- Drag-and-drop application board across stages (dnd-kit)
+- Applications, jobs, interviews, contacts, and follow-ups — all linked
+- A structured profile: experience, education, skills, target roles & salary
+
+**AI-assisted (powered by Claude via the Anthropic API)**
+- 📄 **Parse a job posting** into structured fields
+- 🎯 **Score your fit** against a role from your profile
+- ✍️ **Generate a tailored cover letter** for a specific application
+- 🧾 **Generate a resume** targeted to a role
+- 💬 **Suggest answers** to application/interview questions
+- 📊 **Insights** across your pipeline
+- 🤝 **Interview prep, salary-negotiation, and thank-you** helpers
+
+**Local-first**
+- SQLite (via Prisma) — no external database, no account, no cloud sync
+- Runs entirely on `localhost`; your applications and notes never leave your machine
+- AI calls go directly to Anthropic with *your* key
+
+---
+
+## Tech Stack
+
+`Next.js (App Router)` · `TypeScript` · `Prisma` + `SQLite` · `Tailwind` + `shadcn/ui` · `react-hook-form` + `zod` · `dnd-kit` · `@anthropic-ai/sdk`
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+- Node.js 18+
+- An [Anthropic API key](https://console.anthropic.com/) (for the AI features)
+
+### Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment
+cp .env.example .env
+$EDITOR .env          # add your ANTHROPIC_API_KEY
+
+# 3. Create the local database
+npx prisma migrate dev
+
+# 4. Run it
+npm run dev           # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The AI features are optional — the tracker works without an API key; the
+AI-powered actions simply require one to run.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
 
-## Learn More
+```
+src/
+  app/                # App Router pages + API routes
+    api/              # AI endpoints (insights, answers, interview-prep, …)
+    applications/ jobs/ interviews/ contacts/ profile/ …
+  components/         # Feature UIs + shadcn/ui primitives
+  lib/
+    ai/               # One module per AI capability
+    anthropic.ts      # Anthropic client + model config
+prisma/
+  schema.prisma       # Profile, Experience, Education, Application, …
+```
 
-To learn more about Next.js, take a look at the following resources:
+The AI layer is deliberately small and isolated — each capability
+(`parse-job`, `score-fit`, `generate-cover-letter`, `generate-resume`,
+`suggest-answer`, `generate-insights`) is its own module in `src/lib/ai/`,
+with the model configured once in `src/lib/anthropic.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Privacy
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This is a single-user, local-first app. Your data stays in `dev.db` on your
+machine. The only outbound calls are to the Anthropic API, and only when you
+invoke an AI feature.
